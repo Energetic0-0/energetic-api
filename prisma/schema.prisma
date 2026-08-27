@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admin_users")
+}
+
+// One row per named image slot on the portfolio
+model ImageConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique   // e.g. "logo_light", "supplier_s1", "favicon_32"
+  url       String             // Cloudinary secure_url
+  publicId  String             // Cloudinary public_id (for overwrite/delete)
+  label     String             // Human-readable label shown in Admin UI
+  section   String             // "header" | "hero" | "about" | "suppliers" | "partners" | "team" | "favicon"
+  sortOrder Int      @default(0)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@map("image_configs")
+}
+
+// V2 — Contact / Quote form submissions
+model SiteUser {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  source    String   // "contact_form" | "quote_request"
+  subject   String?
+  message   String?
+  createdAt DateTime @default(now())
+
+  @@map("site_users")
+}
